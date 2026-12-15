@@ -19,16 +19,14 @@ DEF TEMP-TABLE tt-lista NO-UNDO
     INDEX idx-id IS PRIMARY UNIQUE id-lista
     .
     
-DEF VAR iCont AS INT NO-UNDO.
 DEF VAR cCliente AS CHAR NO-UNDO.
 DEF VAR cDescricao AS CHAR NO-UNDO.
 DEF VAR dValor AS DEC NO-UNDO.
-DEF VAR iQtd AS INT NO-UNDO.
 
-DEF VAR dValorTotal AS DEC NO-UNDO.
-DEF VAR dValorParcial AS DEC NO-UNDO.
-DEF VAR dValorConsulta AS DEC NO-UNDO.
-DEF VAR iQuantConsulta AS INT NO-UNDO.
+DEF VAR iCont AS INT NO-UNDO.
+DEF VAR iQtd AS INT NO-UNDO.
+DEF VAR dSubtotal AS DEC NO-UNDO.
+DEF VAR dTotal AS DEC NO-UNDO.
 
 UPDATE cCliente.
 
@@ -41,11 +39,9 @@ CREATE tt-carrinho. ASSIGN
 DO iCont = 1 TO 5
     :
     
-    UPDATE  
-        cDescricao
-        dValor
-        iQtd
-        .
+    UPDATE cDescricao.
+    UPDATE dValor.
+    UPDATE iQtd.
         
     CREATE tt-item. ASSIGN 
         tt-item.id-item = iCont
@@ -57,22 +53,18 @@ DO iCont = 1 TO 5
         tt-lista.id-lista = iCont
         tt-lista.id-item = tt-item.id-item
         tt-lista.quantidade = iQtd
-        .
-        
-    ASSIGN dValorConsulta = 
-        FIND FIRST tt-item EXCLUSIVE-LOCK
-            WHERE tt-item.id-item = iCont
-            .
-            
-    ASSIGN iQuantConsulta = 
-        FIND FIRST tt-lista EXCLUSIVE-LOCK
-            WHERE tt-lista.id-item = dValorConsulta.id-item
-        .
-                                           
-        
-    ASSIGN 
-        dValorParcial = dValorConsulta * iQuantConsulta
-        dValorTotal = dValorTotal + dValorParcial
-        .
+        .        
     
 END.
+
+FOR EACH tt-item NO-LOCK
+    WHERE tt-item.id-item = tt-lista.id-item
+    :
+    ASSIGN dSubtotal = tt-item.valor * tt-lista.quantidade. 
+    ASSIGN dTotal = dTotal + dSubtotal.    
+    
+    MESSAGE dSubTotal.
+    MESSAGE dTotal.
+END.
+
+MESSAGE SUBSTITUTE("Valor total: &1", dTotal).
