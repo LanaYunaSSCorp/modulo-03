@@ -4,10 +4,10 @@ DEF VAR iCont AS INT NO-UNDO.
 
 DO iCont = 1 TO EXTENT(iNums):
     UPDATE iNums[iCont].    
-    
-    IF iCont >= 10 THEN DO:
-        ASSIGN cNums = SUBSTITUTE("&1,&2", cNums, iNums[iCont]).    
-    END.
+END.
+
+DO iCont = 10 TO EXTENT(iNums):
+    MESSAGE iNums[iCont].
 END.
 
 MESSAGE cNums.
