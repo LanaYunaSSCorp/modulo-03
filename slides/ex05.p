@@ -51,19 +51,18 @@ DO iCont = 1 TO 5
         
     CREATE tt-lista. ASSIGN
         tt-lista.id-lista = iCont
-        tt-lista.id-item = tt-item.id-item
+        tt-lista.id-item = iCont
         tt-lista.quantidade = iQtd
         .        
     
 END.
 
 FOR EACH tt-item NO-LOCK
-    WHERE tt-item.id-item = tt-lista.id-item
     :
     ASSIGN dSubtotal = tt-item.valor * tt-lista.quantidade. 
     ASSIGN dTotal = dTotal + dSubtotal.    
     
-    MESSAGE dSubTotal.
+    MESSAGE dSubtotal.
     MESSAGE dTotal.
 END.
 
